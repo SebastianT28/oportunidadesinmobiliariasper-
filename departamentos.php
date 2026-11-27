@@ -12,11 +12,17 @@ $en_construccion = array_filter($departamentos, fn($p) => $p['estado'] === 'en-c
 $en_estreno      = array_filter($departamentos, fn($p) => $p['estado'] === 'entregado');
 $en_preventa     = array_filter($departamentos, fn($p) => $p['estado'] === 'preventa');
 
+$valid_distritos   = ['yanahuara', 'cayma', 'cerro colorado', 'cercado', 'bustamante'];
+$requested_distrito = strtolower(trim($_GET['distrito'] ?? ''));
+if (!in_array($requested_distrito, $valid_distritos, true)) {
+    $requested_distrito = '';
+}
+
 $requested_tab = $_GET['tab'] ?? 'preventa';
 if ($requested_tab === 'entregados') {
     $requested_tab = 'estreno';
 }
-$active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estreno'], true)
+$active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estreno', 'todas'], true)
     ? $requested_tab
     : 'preventa';
 ?>
@@ -62,17 +68,17 @@ $active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estre
                 <h5>Distrito</h5>
                 <select id="filter-distrito" class="filter-select" onchange="applyFilters()">
                     <option value="">Todos los distritos</option>
-                    <option value="yanahuara">Yanahuara</option>
-                    <option value="cayma">Cayma</option>
-                    <option value="cerro colorado">Cerro Colorado</option>
-                    <option value="cercado">Cercado</option>
-                    <option value="bustamante">José L. Bustamante y Rivero</option>
+                    <option value="yanahuara" <?= $requested_distrito === 'yanahuara' ? 'selected' : '' ?>>Yanahuara</option>
+                    <option value="cayma" <?= $requested_distrito === 'cayma' ? 'selected' : '' ?>>Cayma</option>
+                    <option value="cerro colorado" <?= $requested_distrito === 'cerro colorado' ? 'selected' : '' ?>>Cerro Colorado</option>
+                    <option value="cercado" <?= $requested_distrito === 'cercado' ? 'selected' : '' ?>>Cercado</option>
+                    <option value="bustamante" <?= $requested_distrito === 'bustamante' ? 'selected' : '' ?>>José L. Bustamante y Rivero</option>
                 </select>
             </div>
             <div class="filter-group">
                 <h5>Etapa del proyecto</h5>
                 <select id="filter-etapa" class="filter-select" onchange="applyFilters()">
-                    <option value="todas">Todas las etapas</option>
+                    <option value="todas" <?= $active_tab === 'todas' ? 'selected' : '' ?>>Todas las etapas</option>
                     <option value="preventa" <?= $active_tab === 'preventa' ? 'selected' : '' ?>>En Preventa (Planos)</option>
                     <option value="en-construccion" <?= $active_tab === 'en-construccion' ? 'selected' : '' ?>>En Construcción</option>
                     <option value="estreno" <?= $active_tab === 'estreno' ? 'selected' : '' ?>>Entrega Inmediata (Estreno)</option>
@@ -94,20 +100,20 @@ $active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estre
 
         <main class="catalog-main">
             <!-- Departamentos en preventa -->
-            <div id="panel-preventa" class="depa-panel" style="<?= $active_tab === 'preventa' ? '' : 'display:none;' ?>">
+            <div id="panel-preventa" class="depa-panel" style="<?= ($active_tab === 'preventa' || $active_tab === 'todas') ? '' : 'display:none;' ?>">
                 <h3 class="depa-panel__title">
                     <i class="ri-draft-line"></i> Departamentos en preventa
                 </h3>
                 <p class="depa-panel__sub">Proyectos en planos con precios exclusivos de lanzamiento.</p>
                 <div class="props-grid">
-                    <?php $idx_card = 0; foreach ($en_preventa as $prop): $card_eager = ($active_tab === 'preventa' && $idx_card === 0); $idx_card++; ?>
+                    <?php $idx_card = 0; foreach ($en_preventa as $prop): $card_eager = (($active_tab === 'preventa' || $active_tab === 'todas') && $idx_card === 0); $idx_card++; ?>
                     <?php include 'includes/card-propiedad.php'; ?>
                     <?php endforeach; $card_eager = false; ?>
                 </div>
             </div>
 
             <!-- En construcción -->
-            <div id="panel-en-construccion" class="depa-panel" style="<?= $active_tab === 'en-construccion' ? '' : 'display:none;' ?>">
+            <div id="panel-en-construccion" class="depa-panel" style="<?= ($active_tab === 'en-construccion' || $active_tab === 'todas') ? '' : 'display:none;' ?>">
                 <h3 class="depa-panel__title">
                     <i class="ri-building-4-line"></i> Proyectos en construcción
                 </h3>
@@ -120,7 +126,7 @@ $active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estre
             </div>
 
             <!-- Departamentos en estreno -->
-            <div id="panel-estreno" class="depa-panel" style="<?= $active_tab === 'estreno' ? '' : 'display:none;' ?>">
+            <div id="panel-estreno" class="depa-panel" style="<?= ($active_tab === 'estreno' || $active_tab === 'todas') ? '' : 'display:none;' ?>">
                 <h3 class="depa-panel__title">
                     <i class="ri-key-2-line"></i> Departamentos en estreno
                 </h3>
@@ -212,6 +218,9 @@ $active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estre
                 <button type="button" class="depas-distrito-pill" id="depas-dpill-cerro_colorado" data-map-district="cerro_colorado">
                     Cerro Colorado
                 </button>
+                <button type="button" class="depas-distrito-pill" id="depas-dpill-bustamante" data-map-district="bustamante">
+                    J.L. Bustamante y Rivero
+                </button>
             </div>
         </div>
 
@@ -231,25 +240,27 @@ $active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estre
                     <!-- Botón Vista General (Arriba Derecha) -->
                     <div class="depas-gmap-top-right depas-gmap-ctrl">
                         <button type="button" class="depas-gmap-overview-btn" id="depasMapOverviewBtn">
-                            Ver los 3 distritos
+                            Ver los 4 distritos
                         </button>
                     </div>
 
-                    <!-- Escena transformable 1536x1536 -->
+                    <!-- Escena transformable 1792x1792 -->
                     <div class="depas-gmap-stage" id="depasMapStage">
                         <img id="depasImgRoad"
-                             src="/img/sections/gmap-arequipa-road.webp"
-                             alt="Mapa de distritos de Arequipa: Yanahuara, Cayma y Cerro Colorado"
-                             width="1536" height="1536"
-                             loading="lazy" decoding="async" draggable="false">
+                             src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                             data-src="/img/sections/gmap-arequipa-road.webp?v=2"
+                             alt="Mapa de distritos de Arequipa: Yanahuara, Cayma, Cerro Colorado y José Luis Bustamante y Rivero"
+                             width="1792" height="1792"
+                             decoding="async" draggable="false">
                         <img id="depasImgSat"
-                             data-src="/img/sections/gmap-arequipa-hybrid.webp"
-                             alt="Vista satelital de Arequipa: Yanahuara, Cayma y Cerro Colorado"
-                             width="1536" height="1536"
+                             src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                             data-src="/img/sections/gmap-arequipa-hybrid.webp?v=2"
+                             alt="Vista satelital de Arequipa: Yanahuara, Cayma, Cerro Colorado y José Luis Bustamante y Rivero"
+                             width="1792" height="1792"
                              decoding="async" draggable="false"
                              style="display:none;">
 
-                        <svg viewBox="0 0 1536 1536" width="1536" height="1536" class="depas-gmap-svg">
+                        <svg viewBox="0 0 1792 1792" width="1792" height="1792" class="depas-gmap-svg">
                             <defs>
                                 <filter id="depasBorderGlow" x="-15%" y="-15%" width="130%" height="130%">
                                     <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#087ac4" flood-opacity="0.55"/>
@@ -336,6 +347,18 @@ $active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estre
                         El polo de mayor expansión urbana y habitacional de la Ciudad Blanca. Cuenta con condominios modernos, precios competitivos en preventa, amplias áreas comunes y conexión directa hacia la vía de Evitamiento y el aeropuerto.
                     </p>
                 </article>
+
+                <!-- Caja 4: José Luis Bustamante y Rivero -->
+                <article class="depas-distrito-box reveal-card" id="depas-dcard-bustamante" data-map-district="bustamante">
+                    <div class="depas-distrito-box__top">
+                        <span class="depas-distrito-box__code">04 &middot; J.L. BUSTAMANTE Y RIVERO</span>
+                        <span class="depas-distrito-box__line"></span>
+                    </div>
+                    <h3 class="depas-distrito-box__title">Departamentos en José Luis Bustamante y Rivero</h3>
+                    <p class="depas-distrito-box__desc">
+                        Eje residencial, comercial y universitario consolidado. Ofrece proximidad inmediata a Mall Aventura Porongoche, Parque Lambramani, universidades (USMP, Continental, Tecsup) y alta demanda de renta anual.
+                    </p>
+                </article>
             </div>
         </div>
     </div>
@@ -343,7 +366,7 @@ $active_tab    = in_array($requested_tab, ['preventa', 'en-construccion', 'estre
 </section>
 
 <?php include_once 'footer.php'; ?>
-<script src="/js/distritos-mapa.js?v=0.1.0" defer></script>
+<script src="/js/distritos-mapa.min.js?v=0.2.1" defer></script>
 <script>
 (function () {
     const cards = document.querySelectorAll('.reveal-card');
@@ -406,20 +429,34 @@ function applyFilters() {
         tabs.forEach(t => t.classList.remove('active'));
     }
 
+    const activeSilo = document.documentElement.getAttribute('data-silo-preventa') || '';
     const cards = document.querySelectorAll('.prop-card');
+    let visiblePreventaTotal = 0;
+
     cards.forEach(card => {
+        const cardId        = card.dataset.id || '';
+        const cardEstado    = card.dataset.estado || '';
         const cardUbicacion = (card.dataset.ubicacion || '').toLowerCase();
         const cardDorm      = +card.dataset.dorm || 0;
         const cardDormsList = (card.dataset.dorms || String(cardDorm)).split(',').map(v => v.trim());
         const cardAreaMax   = +card.dataset.areaMax || 0;
 
-        let visible = true;
+        // Silo de exclusión mutua entre preventas de distintas promotoras (y evita mostrar Residencias del Norte debajo de Alba)
+        const blockedBySilo =
+            (activeSilo === 'edificio-alba' && (cardId === 'edificio-zentra' || (cardId === 'residencias-norte' && etapa !== 'estreno'))) ||
+            (activeSilo === 'edificio-zentra' && cardId === 'edificio-alba');
 
-        if (distrito && !cardUbicacion.includes(distrito)) {
+        if (!blockedBySilo && cardEstado === 'preventa') {
+            visiblePreventaTotal++;
+        }
+
+        let visible = !blockedBySilo;
+
+        if (visible && distrito && !cardUbicacion.includes(distrito)) {
             visible = false;
         }
 
-        if (dorm) {
+        if (visible && dorm) {
             if (dorm === 'duplex') {
                 if (cardAreaMax < 105 && cardDorm < 3) visible = false;
             } else {
@@ -432,7 +469,23 @@ function applyFilters() {
             card.classList.add('is-visible');
         }
     });
+
+    // Ocultar paneles vacíos cuando se filtra por distrito/dormitorio en modo 'todas'
+    if (etapa === 'todas') {
+        [panelPreventa, panelConstruccion, panelEstreno].forEach(panel => {
+            if (!panel) return;
+            const hasVisibleCard = Array.from(panel.querySelectorAll('.prop-card')).some(c => c.style.display !== 'none');
+            panel.style.display = hasVisibleCard ? '' : 'none';
+        });
+    }
+
+    const preventaCountEl = document.querySelector('.depa-tab[data-target="preventa"] .depa-tab__count');
+    if (preventaCountEl) {
+        preventaCountEl.textContent = String(visiblePreventaTotal);
+    }
 }
+
+applyFilters();
 
 function clearFilters() {
     const distritoSelect = document.getElementById('filter-distrito');

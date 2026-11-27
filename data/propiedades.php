@@ -525,6 +525,13 @@ $departamentos = [
             'img/proyectos/edificio-alba-skybar.webp',
         ],
         'imagen_og'           => 'img/proyectos/edificio-alba-fachada.webp',
+        'has_panorama'        => true,
+        'panorama_360'        => '/img/tour360/edificio-alba-dron-360.webp',
+        'panorama_thumb'      => 'img/tour360/edificio-alba-dron-thumb.webp',
+        'ocultar_tour_360'    => true,
+        'aislar_preventa'     => true,
+        'distrito_filtro'     => 'bustamante',
+        'distrito_breadcrumb' => 'Bustamante y Rivero',
         'lat'                 => -16.4262082,
         'lng'                 => -71.5185803,
         'maps_url'            => 'https://maps.app.goo.gl/vKzAfor9LHH2H65MA',
@@ -599,6 +606,13 @@ $departamentos = [
             'img/proyectos/edificio-zentra-skybar.webp',
         ],
         'imagen_og'           => 'img/proyectos/edificio-zentra-fachada.webp',
+        'has_panorama'        => true,
+        'panorama_360'        => '/img/tour360/edificio-zentra-dron-360.webp',
+        'panorama_thumb'      => 'img/tour360/edificio-zentra-dron-thumb.webp',
+        'ocultar_tour_360'    => true,
+        'aislar_preventa'     => true,
+        'distrito_filtro'     => 'cercado',
+        'distrito_breadcrumb' => 'Cercado de Arequipa',
         'lat'                 => -16.4108182,
         'lng'                 => -71.5318941,
         'maps_url'            => 'https://maps.app.goo.gl/TTpnvw1wUzgKEY9m7?g_st=awb',
@@ -802,6 +816,8 @@ foreach ($departamentos as &$item) {
     if (empty($item['has_panorama'])) {
         $item['has_panorama'] = $tour_360_default['has_panorama'];
         $item['panorama_360'] = $tour_360_default['panorama_360'];
+    }
+    if (!isset($item['tour_virtual'])) {
         $item['tour_virtual'] = $tour_360_default['tour_virtual'];
     }
 }

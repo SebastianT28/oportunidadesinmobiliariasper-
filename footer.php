@@ -2,7 +2,11 @@
     <div class="pd2"></div>
     <div class="footer l-container">
         <div class="footer-column br-footer">
+            <?php if (!empty($is_campaign_landing)): ?>
+            <span><img src="/img/logo.webp" alt="Oportunidades Inmobiliarias Perú" width="200" height="45" loading="lazy" decoding="async"></span>
+            <?php else: ?>
             <a href="/"><img src="/img/logo.webp" alt="Oportunidades Inmobiliarias Perú" width="200" height="45" loading="lazy" decoding="async"></a>
+            <?php endif; ?>
             <div class="divider-footer"></div>
             <p>Especialistas en la venta de <strong>departamentos de estreno y en preventa en Arequipa</strong>. Edificios residenciales en Yanahuara, Cayma, Cercado y Cerro Colorado con independización en SUNARP y financiamiento directo o bancario.</p>
             <div class="social-footer">
@@ -16,6 +20,7 @@
         </div>
         <div class="footer-column">
             <div class="footer">
+                <?php if (empty($is_campaign_landing)): ?>
                 <div class="footer-column">
             <h3>Enlaces de interés</h3>
                 <ul class="list-check">
@@ -27,6 +32,7 @@
                     <li><a href="/contacto" style="color:inherit;text-decoration:none;">Contacto y Asesoría</a></li>
                 </ul>
             </div>
+                <?php endif; ?>
             <div class="footer-column">
                 <h3>Contáctanos</h3>
                 <div class="icon-footer">
@@ -41,9 +47,11 @@
                     <i class="flaticon-phone-call" aria-hidden="true"></i>
                     <p><a href="tel:999653412" style="color:inherit;text-decoration:none;">999 653 412</a></p>
                 </div>
+                <?php if (empty($is_campaign_landing)): ?>
                 <div style="margin-top:0.75rem;">
                     <a href="/contacto" class="button primary" style="padding:0.4rem 1rem;font-size:0.82rem;margin:0;display:inline-block;">Escríbenos</a>
                 </div>
+                <?php endif; ?>
             </div>
             </div>
         </div>

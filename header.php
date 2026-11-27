@@ -148,7 +148,26 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;600;800&display=swap"></noscript>
 
     <!-- CSS propio minificado: crítico -->
-    <link rel="stylesheet" type="text/css" href="/css/styles2k2k2.min.css?v=0.4.1">
+    <link rel="stylesheet" type="text/css" href="/css/styles2k2k2.min.css?v=0.4.3">
+
+    <!-- Silo de preventa por sesión (evita cruce entre promotoras sin romper caché dinámico ni SEO) -->
+    <script>
+      (function() {
+        try {
+          var key = 'oip_silo_preventa';
+          <?php if (!empty($silo_preventa_actual)): ?>
+          var activeSilo = <?php echo json_encode($silo_preventa_actual); ?>;
+          sessionStorage.setItem(key, activeSilo);
+          document.documentElement.setAttribute('data-silo-preventa', activeSilo);
+          <?php else: ?>
+          var savedSilo = sessionStorage.getItem(key);
+          if (savedSilo === 'edificio-alba' || savedSilo === 'edificio-zentra') {
+            document.documentElement.setAttribute('data-silo-preventa', savedSilo);
+          }
+          <?php endif; ?>
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- RemixIcon subset local con font-display: swap (3.5 KB, carga no bloqueante) -->
     <link rel="preload" as="style" href="/css/remixicon.min.css?v=1.0.0" onload="this.onload=null;this.rel='stylesheet'">
@@ -258,9 +277,15 @@
     <header class="main-header">
             <nav class="nav l-container" aria-label="Navegación principal">
                 <div class="nav__data">
+                    <?php if (!empty($is_campaign_landing)): ?>
+                    <span class="nav__logo">
+                        <img src="/img/logo.webp" alt="Oportunidades Inmobiliarias Perú" class="logo" width="211" height="48" loading="eager" decoding="async">
+                    </span>
+                    <?php else: ?>
                     <a href="/" class="nav__logo">
                         <img src="/img/logo.webp" alt="Oportunidades Inmobiliarias Perú" class="logo" width="211" height="48" loading="eager" decoding="async">
                     </a>
+                    <?php endif; ?>
     
                     <button type="button" class="nav__toggle" id="nav-toggle" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="nav-menu">
                         <i class="ri-menu-line nav__toggle-menu" aria-hidden="true"></i>
@@ -270,6 +295,21 @@
 
                 <!--=============== NAV MENU ===============-->
                 <div class="nav__menu" id="nav-menu">
+                    <?php if (!empty($is_campaign_landing)):
+                        $wa_camp_text = rawurlencode('Hola, vi el anuncio de ' . ($campaign_project_name ?? 'su proyecto') . ' y deseo recibir planos y precios de preventa.');
+                    ?>
+                    <ul class="nav__list nav__list--campaign">
+                        <li><a href="#galleryMainWrap" class="nav__link">Vista 360°</a></li>
+                        <li><a href="#seccion-tipologias" class="nav__link">Tipologías y precios</a></li>
+                        <li><a href="#seccion-pagos" class="nav__link">Modalidad de pago</a></li>
+                        <li><a href="#seccion-ubicacion" class="nav__link">Ubicación</a></li>
+                        <li class="nav__item-cta">
+                            <a href="https://wa.me/51999653412?text=<?php echo $wa_camp_text; ?>" target="_blank" rel="noopener" class="nav__cta-campaign">
+                                <i class="flaticon-whatsapp" aria-hidden="true"></i> Cotizar proyecto
+                            </a>
+                        </li>
+                    </ul>
+                    <?php else: ?>
                     <ul class="nav__list">
                         <!--=============== DROPDOWN DEPARTAMENTOS (1ra OPCIÓN) ===============-->
                         <li class="dropdown__item">
@@ -353,10 +393,10 @@
                                         <span class="dropdown__title">Departamentos en preventa</span>
     
                                         <ul class="dropdown__list">
-                                            <li>
+                                            <li data-silo-item="edificio-alba">
                                                 <a href="/departamentos/edificio-alba" class="dropdown__link">Edificio Alba</a>
                                             </li>
-                                            <li>
+                                            <li data-silo-item="edificio-zentra">
                                                 <a href="/departamentos/edificio-zentra" class="dropdown__link">Edificio Zentra</a>
                                             </li>
                                             <li>
@@ -461,6 +501,7 @@
                             <a href="/contacto" class="nav__link">Contacto</a>
                         </li>
                     </ul>
+                    <?php endif; ?>
                 </div>
             </nav>
         </header>

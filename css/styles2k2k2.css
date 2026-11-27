@@ -14303,6 +14303,7 @@ blockquote {
 
 .depas-distritos-pills {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
   background: #f8fafc;
@@ -14369,8 +14370,8 @@ blockquote {
   position: absolute;
   top: 0;
   left: 0;
-  width: 1536px;
-  height: 1536px;
+  width: 1792px;
+  height: 1792px;
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -14378,8 +14379,8 @@ blockquote {
 .depas-gmap-stage img {
   position: absolute;
   inset: 0;
-  width: 1536px;
-  height: 1536px;
+  width: 1792px;
+  height: 1792px;
   object-fit: cover;
   pointer-events: none;
   user-select: none;
@@ -14388,8 +14389,8 @@ blockquote {
 .depas-gmap-svg {
   position: absolute;
   inset: 0;
-  width: 1536px;
-  height: 1536px;
+  width: 1792px;
+  height: 1792px;
   overflow: visible;
 }
 
@@ -14610,19 +14611,19 @@ blockquote {
   color: var(--main-color);
 }
 
-/* Lista derecha de 3 cajas SEO */
+/* Lista derecha de 4 cajas SEO */
 .depas-distritos-list {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.95rem;
+  gap: 0.75rem;
 }
 
 .depas-distrito-box {
   background: #f8fafc;
   border: 1px solid rgba(226, 232, 240, 0.95);
   border-radius: 14px;
-  padding: 1.35rem 1.5rem;
+  padding: 1.1rem 1.35rem;
   cursor: pointer;
   transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
 }
@@ -15018,6 +15019,159 @@ blockquote {
   .detail-tipologias-grid,
   .detail-info-cards,
   .detail-nearby-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SILO DE PREVENTA POR SESIÓN + MODO LANDING DE CAMPAÑA
+══════════════════════════════════════════════════════════ */
+html[data-silo-preventa="edificio-alba"] .prop-card[data-id="edificio-zentra"],
+html[data-silo-preventa="edificio-alba"] [data-silo-item="edificio-zentra"] {
+  display: none !important;
+}
+
+html[data-silo-preventa="edificio-zentra"] .prop-card[data-id="edificio-alba"],
+html[data-silo-preventa="edificio-zentra"] [data-silo-item="edificio-alba"] {
+  display: none !important;
+}
+
+.detail-anchor-target {
+  scroll-margin-top: 96px;
+}
+
+.nav__list--campaign {
+  align-items: center;
+}
+
+.nav__cta-campaign {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--main-color);
+  color: var(--accent-color) !important;
+  font-weight: var(--font-semi-bold);
+  font-size: 0.88rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav__cta-campaign:hover {
+    background: var(--main2-color);
+    color: var(--white-color) !important;
+  }
+}
+
+@media screen and (max-width: 1118px) {
+  .nav__list--campaign .nav__item-cta {
+    padding: 0.75rem 1.5rem 1.25rem;
+  }
+}
+
+.silo-tipologias-lead {
+  margin: 0.4rem 0 0;
+  max-width: 640px;
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+.silo-tipologias-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.silo-tipologia-box {
+  background: var(--white-color);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 14px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px rgba(10, 27, 61, 0.04);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .silo-tipologia-box:hover {
+    border-color: var(--main2-color);
+    box-shadow: 0 10px 26px rgba(10, 27, 61, 0.09);
+  }
+}
+
+.silo-tipologia-box__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+}
+
+.silo-tipologia-box__badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--main2-color);
+}
+
+.silo-tipologia-box__stage {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--main-color);
+}
+
+.silo-tipologia-box__title {
+  font-size: 1.25rem;
+  color: var(--main-color);
+  margin: 0 0 0.25rem;
+}
+
+.silo-tipologia-box__area {
+  font-size: 0.95rem;
+  color: var(--text-color);
+  margin: 0 0 0.75rem;
+}
+
+.silo-tipologia-box__price {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--main-color);
+  margin: 0 0 1.25rem;
+}
+
+.silo-tipologia-box__btn {
+  margin-top: auto;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: var(--main-color);
+  color: var(--accent-color);
+  border: 0;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  font-family: 'Kanit', sans-serif;
+  font-size: 0.9rem;
+  font-weight: var(--font-semi-bold);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .silo-tipologia-box__btn:hover {
+    background: var(--main2-color);
+    color: var(--white-color);
+  }
+}
+
+@media (max-width: 768px) {
+  .silo-tipologias-grid {
     grid-template-columns: 1fr;
   }
 }

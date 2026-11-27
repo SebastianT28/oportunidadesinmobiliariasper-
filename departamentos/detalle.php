@@ -12,28 +12,44 @@ if (!$prop || $prop['categoria'] !== 'departamentos') {
 
 $related = relatedProperties('departamentos', $slug);
 
+$is_isolated_preventa = !empty($prop['aislar_preventa']);
+$is_campaign_landing  = $is_isolated_preventa && (($_GET['campana'] ?? '') === '1' || ($_GET['modo'] ?? '') === 'landing');
+if ($is_isolated_preventa) {
+    $silo_preventa_actual  = $prop['slug'];
+    $campaign_project_name = $prop['nombre'];
+}
+
 $page              = $prop['nombre'] . ' — Departamento en ' . $prop['ubicacion'];
 $description       = $prop['descripcion'];
 $canonical         = 'https://oportunidadesinmobiliariasperu.com/departamentos/' . $prop['slug'];
 $og_image          = 'https://oportunidadesinmobiliariasperu.com/' . $prop['imagen_og'];
-$preload_lcp_image = '/' . ltrim($prop['imagenes'][0], '/');
+$preload_lcp_image = '/' . ltrim($prop['panorama_thumb'] ?? $prop['imagenes'][0], '/');
 $base = '../';
 include_once '../header.php';
 ?>
 
+<?php if (!$is_campaign_landing): ?>
 <div class="detail-breadcrumb">
     <div class="l-container">
-        <nav class="breadcrumb">
-            <a href="/">Inicio</a> <i class="ri-arrow-right-s-line"></i>
-            <a href="/departamentos">Departamentos</a> <i class="ri-arrow-right-s-line"></i>
+        <nav class="breadcrumb" aria-label="Ruta de navegación">
+            <a href="/">Inicio</a> <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+            <?php if ($is_isolated_preventa && !empty($prop['distrito_filtro'])): ?>
+            <a href="/departamentos?distrito=<?= urlencode($prop['distrito_filtro']) ?>&amp;tab=preventa">Departamentos en <?= htmlspecialchars($prop['distrito_breadcrumb'] ?? $prop['distrito_corto'] ?? 'Arequipa') ?></a> <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+            <?php else: ?>
+            <a href="/departamentos">Departamentos</a> <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+            <?php endif; ?>
             <span><?= htmlspecialchars($prop['nombre']) ?></span>
         </nav>
     </div>
 </div>
+<?php endif; ?>
 
 <?php 
-$has_360  = !empty($prop['has_panorama']) && $prop['has_panorama']; 
-$has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtual']['escenas']);
+$has_360      = !empty($prop['has_panorama']) && $prop['has_panorama']; 
+$hide_tour_ui = !empty($prop['ocultar_tour_360']);
+$has_tour_raw = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtual']['escenas']);
+$has_tour     = $has_tour_raw && !$hide_tour_ui;
+$pano_poster  = $current_prop['panorama_thumb'] ?? $current_prop['imagenes'][0];
 ?>
 
 <!-- Galería hero con Visor 360° y Tour Virtual 3D integrados -->
@@ -41,14 +57,14 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
     <div class="gallery-main <?= $has_360 ? 'is-360-mode' : ($has_tour ? 'is-tour-mode' : 'is-photo-mode') ?>" id="galleryMainWrap">
         <?php if ($has_360): ?>
         <!-- Visor Panorámico 360° interactivo (Pannellum) -->
-        <div class="panorama-viewer" id="panoramaViewer360" style="background: #060b14 url('/<?= htmlspecialchars($current_prop['imagenes'][0], ENT_QUOTES) ?>') center/cover no-repeat;"></div>
+        <div class="panorama-viewer" id="panoramaViewer360" style="background: #060b14 url('/<?= htmlspecialchars($pano_poster, ENT_QUOTES) ?>') center/cover no-repeat;"></div>
         <?php endif; ?>
 
-        <?php if ($has_tour): ?>
+        <?php if ($has_tour_raw): ?>
         <!-- Visor Tour Virtual 3D punto a punto estilo Kuula (Pannellum) -->
-        <div class="panorama-viewer panorama-viewer--tour" id="tourViewer3D" style="background: #060b14 url('/<?= htmlspecialchars($current_prop['imagenes'][0], ENT_QUOTES) ?>') center/cover no-repeat; <?= $has_360 ? 'display: none;' : '' ?>"></div>
+        <div class="panorama-viewer panorama-viewer--tour" id="tourViewer3D" <?= $hide_tour_ui ? 'hidden aria-hidden="true"' : '' ?> style="background: #060b14 url('/<?= htmlspecialchars($current_prop['imagenes'][0], ENT_QUOTES) ?>') center/cover no-repeat; <?= ($has_360 || $hide_tour_ui) ? 'display: none;' : '' ?>"></div>
         <!-- Barra de escenas del tour -->
-        <div class="tour-scene-bar" id="tourSceneBar" style="<?= $has_360 ? 'display: none;' : '' ?>">
+        <div class="tour-scene-bar" id="tourSceneBar" <?= $hide_tour_ui ? 'hidden aria-hidden="true"' : '' ?> style="<?= ($has_360 || $hide_tour_ui) ? 'display: none;' : '' ?>">
             <!-- Versión Desktop: Chips horizontales -->
             <div class="tour-scenes-desktop">
                 <?php foreach ($prop['tour_virtual']['escenas'] as $idx => $escena): ?>
@@ -129,7 +145,7 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
         <div class="gallery-thumb gallery-thumb--360 active" 
              data-type="360"
              onclick="galleryGoTo(0)">
-            <img src="/<?= $prop['imagenes'][0] ?>" alt="Vista 360°" width="120" height="80" loading="lazy" decoding="async">
+            <img src="/<?= htmlspecialchars($pano_poster) ?>" alt="Vista 360° de <?= htmlspecialchars($prop['nombre']) ?>" width="120" height="80" loading="lazy" decoding="async">
             <span class="thumb-360-badge">
                 <i class="ri-compass-3-line"></i>
                 <span>360°</span>
@@ -137,10 +153,10 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
         </div>
         <?php endif; ?>
 
-        <?php if ($has_tour): ?>
-        <div class="gallery-thumb gallery-thumb--tour <?= (!$has_360 ? 'active' : '') ?>" 
+        <?php if ($has_tour_raw): ?>
+        <div class="gallery-thumb gallery-thumb--tour <?= (!$has_360 && !$hide_tour_ui ? 'active' : '') ?>" 
              data-type="tour"
-             onclick="galleryGoTo(<?= $has_360 ? 1 : 0 ?>)">
+             <?= $hide_tour_ui ? 'hidden aria-hidden="true" style="display:none;"' : 'onclick="galleryGoTo(' . ($has_360 ? 1 : 0) . ')"' ?>>
             <img src="/<?= $prop['imagenes'][0] ?>" alt="Tour 360" width="120" height="80" loading="lazy" decoding="async">
             <span class="thumb-360-badge thumb-tour-badge">
                 <i class="ri-walk-line"></i>
@@ -236,7 +252,7 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
         </div>
 
         <?php if (!empty($prop['tipologias'])): ?>
-        <div class="detail-section">
+        <div class="detail-section detail-anchor-target" id="seccion-tipologias">
             <h2>Tipologías y precios referenciales</h2>
             <?php if (!empty($prop['precio_m2_ref'])): ?>
             <p class="detail-tipologias-note">Valor referencial aproximado: <strong><?= htmlspecialchars($prop['precio_m2_ref']) ?></strong></p>
@@ -266,7 +282,7 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
         </div>
 
         <?php if (!empty($prop['modalidad_pago']) || !empty($prop['parametros_urbanos'])): ?>
-        <div class="detail-section">
+        <div class="detail-section detail-anchor-target" id="seccion-pagos">
             <h2>Modalidad de pago y parámetros del proyecto</h2>
             <div class="detail-info-cards">
                 <?php if (!empty($prop['modalidad_pago'])): ?>
@@ -306,7 +322,7 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
         </div>
         <?php endif; ?>
 
-        <div class="detail-section">
+        <div class="detail-section detail-anchor-target" id="seccion-ubicacion">
             <div class="detail-map-head">
                 <h2>Ubicación</h2>
                 <?php if (!empty($prop['maps_url'])): ?>
@@ -320,16 +336,18 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
                 <span><?= htmlspecialchars($prop['direccion_exacta'] ?? $prop['ubicacion']) ?></span>
             </p>
             <div class="map-embed">
-                <iframe src="https://maps.google.com/maps?q=<?= $prop['lat'] ?>,<?= $prop['lng'] ?>&z=16&output=embed"
+                <iframe title="Mapa de ubicación de <?= htmlspecialchars($prop['nombre']) ?>"
+                        src="about:blank"
+                        data-map-src="https://maps.google.com/maps?q=<?= $prop['lat'] ?>,<?= $prop['lng'] ?>&amp;z=16&amp;output=embed"
                         width="100%" height="320" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
             </div>
         </div>
     </div>
 
     <aside class="detail-sidebar">
-        <div class="detail-contact-card">
+        <div class="detail-contact-card detail-anchor-target" id="seccion-cotizar">
             <div class="advisor-info">
-                <img src="/img/team_ana.webp" alt="Ana Quispe - Asesora OIP" class="advisor-img">
+                <img src="/img/team_ana.webp" alt="Ana Quispe - Asesora OIP" class="advisor-img" width="56" height="56" loading="lazy" decoding="async">
                 <div>
                     <strong>Tu asesora</strong>
                     <p>Ana Quispe &mdash; OIP</p>
@@ -362,7 +380,58 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
     </aside>
 </section>
 
-<?php if (!empty($related)): ?>
+<?php if ($is_isolated_preventa && !empty($prop['tipologias'])): ?>
+<section class="related-section bg-accent">
+    <div class="pd2"></div>
+    <div class="l-container">
+        <span class="section-eyebrow">Opciones dentro del edificio</span>
+        <h2 class="main_title main-color">Elige tu metraje ideal en <?= htmlspecialchars($prop['nombre']) ?></h2>
+        <p class="silo-tipologias-lead">Compara las tipologías disponibles en planos y recibe la cotización exacta del departamento que mejor se adapta a ti.</p>
+    </div>
+    <div class="pd1"></div>
+    <div class="silo-tipologias-grid l-container">
+        <?php foreach ($prop['tipologias'] as $idxTip => $tip): ?>
+        <article class="silo-tipologia-box">
+            <div class="silo-tipologia-box__top">
+                <span class="silo-tipologia-box__badge">Opción 0<?= $idxTip + 1 ?></span>
+                <span class="silo-tipologia-box__stage">En planos</span>
+            </div>
+            <h3 class="silo-tipologia-box__title"><?= htmlspecialchars($tip['dorms']) ?></h3>
+            <p class="silo-tipologia-box__area"><?= htmlspecialchars($tip['area']) ?></p>
+            <p class="silo-tipologia-box__price"><?= htmlspecialchars($tip['precio']) ?></p>
+            <button type="button"
+                    class="silo-tipologia-box__btn"
+                    onclick="selectProjectUnit(<?= htmlspecialchars(json_encode($tip['dorms']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($tip['area']), ENT_QUOTES) ?>)">
+                Cotizar este metraje <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </button>
+        </article>
+        <?php endforeach; ?>
+    </div>
+    <div class="pd2"></div>
+</section>
+<script>
+function selectProjectUnit(dorms, area) {
+    var msgField = document.getElementById('lead-mensaje');
+    var nameField = document.getElementById('lead-nombre');
+    var formBox = document.getElementById('seccion-cotizar');
+    var projName = <?= json_encode($prop['nombre']) ?>;
+    var text = 'Hola, deseo recibir planos y precios de la tipología de ' + dorms + ' (' + area + ') en ' + projName + '.';
+    if (msgField) {
+        msgField.value = text;
+    }
+    var waBtn = document.querySelector('#seccion-cotizar .btn-whatsapp-form');
+    if (waBtn) {
+        waBtn.href = 'https://api.whatsapp.com/send?phone=51999653412&text=' + encodeURIComponent(text);
+    }
+    if (formBox && formBox.scrollIntoView) {
+        formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (nameField) {
+        setTimeout(function() { nameField.focus({ preventScroll: true }); }, 450);
+    }
+}
+</script>
+<?php elseif (!empty($related)): ?>
 <section class="related-section bg-accent">
     <div class="pd2"></div>
     <div class="l-container">
@@ -387,6 +456,30 @@ $has_tour = !empty($prop['tour_virtual']['activo']) && !empty($prop['tour_virtua
 <?php endif; ?>
 
 <script>
+// Carga diferida del iframe de Google Maps al acercarse al bloque de ubicación (evita ~450 KB JS en carga inicial)
+(function() {
+    var mapIframe = document.querySelector('iframe[data-map-src]');
+    if (!mapIframe) return;
+    function loadMap() {
+        var realSrc = mapIframe.getAttribute('data-map-src');
+        if (realSrc) {
+            mapIframe.src = realSrc;
+            mapIframe.removeAttribute('data-map-src');
+        }
+    }
+    if ('IntersectionObserver' in window) {
+        var mObs = new IntersectionObserver(function(entries, obs) {
+            if (entries.some(function(e) { return e.isIntersecting; })) {
+                loadMap();
+                obs.disconnect();
+            }
+        }, { rootMargin: '350px 0px' });
+        mObs.observe(mapIframe);
+    } else {
+        window.addEventListener('load', loadMap, { once: true });
+    }
+})();
+
 var pnlmViewerInstance = null;
 var tourViewerInstance = null;
 var tourScenesData     = null;
@@ -464,13 +557,18 @@ function initPanorama360() {
     }
 }
 
-// Carga en segundo plano tras pintar la página crítica
-if ('requestIdleCallback' in window) {
-    requestIdleCallback(function() { initPanorama360(); }, { timeout: 1000 });
+// Carga en segundo plano estrictamente tras completar LCP/window.load
+function schedulePanoramaBoot() {
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(function() { initPanorama360(); }, { timeout: 1500 });
+    } else {
+        setTimeout(initPanorama360, 120);
+    }
+}
+if (document.readyState === 'complete') {
+    schedulePanoramaBoot();
 } else {
-    window.addEventListener('load', function() {
-        setTimeout(initPanorama360, 80);
-    });
+    window.addEventListener('load', schedulePanoramaBoot, { once: true });
 }
 <?php endif; ?>
 
@@ -643,7 +741,7 @@ function galleryGoTo(idx) {
     const viewerTour = document.getElementById('tourViewer3D');
     const tourBar    = document.getElementById('tourSceneBar');
     const counter    = document.getElementById('galleryCounter');
-    const thumbs     = document.querySelectorAll('#galleryThumbs .gallery-thumb');
+    const thumbs     = document.querySelectorAll('#galleryThumbs .gallery-thumb:not([hidden])');
 
     galleryState.currentIndex = (idx + galleryTotal) % galleryTotal;
     const current = galleryState.currentIndex;
